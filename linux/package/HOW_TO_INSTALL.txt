@@ -1,0 +1,33 @@
+HOME FLIX for Linux Mint - how to install
+==========================================
+
+No internet and no password needed.
+
+1. If this came as a .tar.gz file: right-click it and choose "Extract Here".
+   (Copy the extracted folder somewhere in your Home folder first if it is on a USB stick.)
+
+2. Open the extracted "HomeFlix-Linux" folder.
+
+3. Double-click "Install Home Flix.sh".
+   - If a box asks what to do, choose "Run" (or "Run in Terminal").
+   - If nothing happens or it opens in a text editor, do this once:
+       right-click the file -> Properties -> Permissions tab ->
+       tick "Allow executing file as program" -> Close, then double-click it again.
+
+4. Pick the folder that holds your videos when asked, and answer the questions.
+
+5. Start Home Flix from the "Home Flix" icon on the desktop, or from the menu
+   (Sound & Video -> Home Flix). It opens in your web browser.
+   To close it, press the Quit button in the page.
+
+To update: run "Install Home Flix.sh" from the newer folder - your watch history
+and settings are kept.
+
+To remove: open  ~/.local/share/HomeFlix  (press Ctrl+H in the file manager to show
+hidden folders) and double-click "Uninstall Home Flix.sh".
+
+Your settings are in  ~/.local/share/HomeFlix/.env  (change the videos folder there).
+
+Trouble? Send the file  ~/.local/share/HomeFlix/homeflix.log  to whoever made this.
+
+Alternative for terminal users:   bash "Install Home Flix.sh"

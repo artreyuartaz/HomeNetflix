@@ -51,3 +51,15 @@ Install with the installer, or copy the folder. Copy `history.json` (and `prefs.
 
 - The server binds to `127.0.0.1` by default.
 - Video formats are listed in `VIDEO_EXTENSIONS` in `config.py`.
+
+## Linux Mint version
+
+The same app (`main.py`, `config.py`, `static/`) runs on Linux. `linux/` holds the installer pieces.
+
+Build the package (on Windows or Linux, needs internet the first time to fetch ffmpeg + Python wheels):
+
+```
+py -3 linux\build_linux_package.py
+```
+
+Output: `dist/HomeFlix-Linux.tar.gz` (x86_64; bundles ffmpeg and Python packages for Python 3.10–3.13). On Mint: extract it, double-click **Install Home Flix.sh**. It installs per-user to `~/.local/share/HomeFlix` (no sudo, no internet), adds a menu/desktop icon, and keeps `.env`/`history.json`/`prefs.json` on upgrade. See `linux/package/HOW_TO_INSTALL.txt`.

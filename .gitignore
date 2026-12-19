@@ -11,3 +11,5 @@ dist/
 installer/stage/
 installer/embed.zip
 installer/ffmpeg_src/
+linux/ffmpeg_src/
+linux/wheels_src/
