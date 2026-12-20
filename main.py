@@ -272,11 +272,18 @@ def transcode_cmd(ffmpeg: str, video: Path, info: dict, start: float) -> list[st
 PREF_KEYS = {"parent", "child", "filter", "mode"}
 
 
+def clean_prefs(data: dict) -> dict:
+    clean = {k: v for k, v in data.items() if k in PREF_KEYS and isinstance(v, str)}
+    seasons = data.get("seasons")  # {parent folder: last selected subfolder}
+    if isinstance(seasons, dict):
+        clean["seasons"] = {k: v for k, v in seasons.items() if isinstance(v, str)}
+    return clean
+
+
 def load_prefs() -> dict:
     try:
         with open(config.PREFS_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return {k: v for k, v in data.items() if k in PREF_KEYS and isinstance(v, str)}
+            return clean_prefs(json.load(f))
     except (FileNotFoundError, json.JSONDecodeError, AttributeError):
         return {}
 
@@ -307,7 +314,7 @@ def library():
 
 @app.post("/api/prefs")
 def save_prefs(prefs: dict):
-    clean = {k: v for k, v in prefs.items() if k in PREF_KEYS and isinstance(v, str)}
+    clean = clean_prefs(prefs)
     with _lock:
         merged = {**load_prefs(), **clean}
         tmp = config.PREFS_FILE.with_suffix(".json.tmp")

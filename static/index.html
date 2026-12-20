@@ -95,11 +95,25 @@
       fillChildren();
       setIf($("#childSel"), prefs.child);
       setIf($("#filter"), prefs.filter);
+      rememberSeason();  // so a choice saved by an older version isn't lost on the first switch
+    }
+
+    // Each parent folder keeps its own subfolder (season) choice; "" means "All subfolders".
+    function rememberSeason() {
+      const p = $("#parentSel").value;
+      if (p && !$("#childSel").disabled) prefs.seasons = {...prefs.seasons, [p]: $("#childSel").value};
+    }
+
+    function restoreSeason() {
+      $("#childSel").value = "";
+      fillChildren();
+      const val = prefs.seasons?.[$("#parentSel").value];
+      if ([...$("#childSel").options].some(o => o.value === val)) $("#childSel").value = val;
     }
 
     function savePrefs() {
       prefs = {parent: $("#parentSel").value, child: $("#childSel").value,
-               filter: $("#filter").value};
+               filter: $("#filter").value, seasons: prefs.seasons || {}};
       fetch("/api/prefs", {method: "POST", headers: {"Content-Type": "application/json"},
                            body: JSON.stringify(prefs)}).catch(() => {});
     }
@@ -202,8 +216,8 @@
     });
     $("#search").addEventListener("input", render);
     $("#filter").addEventListener("change", () => { render(); savePrefs(); });
-    $("#parentSel").addEventListener("change", () => { $("#childSel").value = ""; fillChildren(); render(); savePrefs(); });
-    $("#childSel").addEventListener("change", () => { render(); savePrefs(); });
+    $("#parentSel").addEventListener("change", () => { restoreSeason(); render(); savePrefs(); });
+    $("#childSel").addEventListener("change", () => { rememberSeason(); render(); savePrefs(); });
     $("#refresh").addEventListener("click", load);
     // ---------- in-browser player ----------
     // "direct" videos are served as-is; others are converted by ffmpeg while streaming. A converted

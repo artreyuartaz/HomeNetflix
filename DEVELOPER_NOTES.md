@@ -41,6 +41,7 @@ Changes need an app restart.
 - `GET /api/library` - scan and return videos
 - `POST /api/play {id}` - mark watched (written before VLC starts), then launch VLC
 - `POST /api/watched {id, watched}` - manual toggle
+- `POST /api/prefs` - save dropdown choices to `prefs.json`; `seasons` maps each parent folder to its last selected subfolder ("" = All subfolders)
 - `POST /api/shutdown` - stop the server; localhost only
 
 `resolve_video()` rejects any ID that resolves outside the videos folder. VLC is started with an argument list (no shell), so spaces in paths are safe.
