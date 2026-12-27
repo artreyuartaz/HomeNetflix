@@ -112,7 +112,7 @@ def find_vlc() -> str | None:
     return next((c for c in candidates if Path(c).is_file()), None)
 
 
-def launch_vlc(video: Path) -> None:
+def launch_vlc(video: Path, start: float = 0) -> None:
     vlc = find_vlc()
     if not vlc:
         raise HTTPException(500, "VLC not found. Install it or set VLC_PATH in .env")
@@ -122,7 +122,10 @@ def launch_vlc(video: Path) -> None:
         kwargs["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
-    cmd = [vlc] + (["--fullscreen"] if config.VLC_FULLSCREEN else []) + [str(video)]
+    cmd = [vlc] + (["--fullscreen"] if config.VLC_FULLSCREEN else [])
+    if start > 5:
+        cmd.append(f"--start-time={start:.1f}")
+    cmd.append(str(video))
     subprocess.Popen(
         cmd,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -441,8 +444,15 @@ def play(ref: VideoRef):
             "play_count": entry.get("play_count", 0) + 1,
             "size_mb": round(video.stat().st_size / 1_048_576, 1),
         })
+        start = entry.get("position", 0)
         save_history(history)
-    launch_vlc(video)
+    launch_vlc(video, start)
+    if start:  # VLC doesn't report back, so a resume point left by the browser player is used once
+        with _lock:
+            history = load_history()
+            for k in ("position", "duration", "played"):
+                history.get(ref.id, {}).pop(k, None)
+            save_history(history)
     return {"ok": True, "date_watched": entry["date_watched"], "play_count": entry["play_count"]}
 
 

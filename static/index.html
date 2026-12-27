@@ -199,7 +199,17 @@
       return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
     };
 
-    const play = (id) => openPlayer(id);
+    // Every video opens in VLC, which is much lighter on the PC than converting it in the browser.
+    async function play(id) {
+      try {
+        const r = await fetch("/api/play", {
+          method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id}),
+        });
+        if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+        toast("Opening in VLC…");
+      } catch (e) { toast("Error: " + e.message, 6000); }
+      load();
+    }
 
     async function unmark(id) {
       await fetch("/api/watched", {

@@ -1,14 +1,14 @@
 # Home Flix
 
-A local Netflix-style launcher for your home videos. Browse a poster grid in your browser; videos play in **VLC** or, if you choose, right in the browser. Watch status is stored in `history.json`. Works fully offline.
+A local Netflix-style launcher for your home videos. Browse a poster grid in your browser; videos open in **VLC**. Watch status is stored in `history.json`. Works fully offline.
 
 ## Features
 
 - Grid grouped by folder, with search, watched filter and parent/child folder dropdowns
 - Thumbnails generated with ffmpeg and cached in `thumbs/`
 - Watched marker with date; rewatched videos show a count ("2 watched")
-- Dropdown choices (folder, subfolder, filter, play mode) are remembered in `prefs.json`; each folder keeps its own subfolder (season) choice
-- "Play in browser" mode: MKV/MPG/AVI etc. are converted on the fly by ffmpeg; progress is saved so you can continue where you left off. A video counts as watched once 90% of it has actually been played (`WATCH_PERCENT` in `.env`)
+- Dropdown choices (folder, subfolder, filter) are remembered in `prefs.json`; each folder keeps its own subfolder (season) choice
+- Videos play in VLC and are marked as watched as soon as they are opened
 - Windows installer (bundles its own Python and ffmpeg, no setup needed)
 
 ## Structure
