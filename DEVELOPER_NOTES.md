@@ -20,7 +20,7 @@ Local Netflix-style launcher for home videos. FastAPI backend + one-page Tailwin
 
 ## Settings (`.env`)
 
-`VIDEOS_DIR` (drive/folder, absolute or relative), `VLC_PATH` (blank = auto-detect), `VLC_FULLSCREEN` (default false: maximised window, which needs `wmctrl` on Linux), `OPEN_BROWSER` (default true), `HISTORY_FILE`, `HOST` (default 127.0.0.1), `PORT` (default 8000), `ROOT_GROUP_NAME` (label for loose files, default "Movies").
+`VIDEOS_DIR` (drive/folder, absolute or relative), `VLC_PATH` (blank = auto-detect), `VLC_FULLSCREEN` (default true; false gives a maximised window, which needs `wmctrl` on Linux), `OPEN_BROWSER` (default true), `HISTORY_FILE`, `HOST` (default 127.0.0.1), `PORT` (default 8000), `ROOT_GROUP_NAME` (label for loose files, default "Movies").
 Changes need an app restart.
 
 ## Thumbnails (ffmpeg)

@@ -37,8 +37,8 @@ THUMBNAILS = os.getenv("THUMBNAILS", "true").lower() not in ("0", "false", "no")
 THUMBS_DIR = _resolve(os.getenv("THUMBS_DIR", "thumbs"))
 THUMB_SECONDS = float(os.getenv("THUMB_SECONDS", "5"))  # moment of the video to capture
 
-# VLC starts in a maximised window; set VLC_FULLSCREEN=true for fullscreen instead
-VLC_FULLSCREEN = os.getenv("VLC_FULLSCREEN", "false").lower() in ("1", "true", "yes")
+# VLC plays full screen; set VLC_FULLSCREEN=false for a maximised window instead
+VLC_FULLSCREEN = os.getenv("VLC_FULLSCREEN", "true").lower() in ("1", "true", "yes")
 
 # Open the browser automatically when the app starts
 OPEN_BROWSER = os.getenv("OPEN_BROWSER", "true").lower() not in ("0", "false", "no")

@@ -110,7 +110,7 @@ begin
       Lines[9] := 'VLC_PATH=';
       Lines[10] := '';
       Lines[11] := '# Optional';
-      Lines[12] := '# VLC_FULLSCREEN=true';
+      Lines[12] := '# VLC_FULLSCREEN=false';
       Lines[13] := '# PORT=8000';
       Lines[14] := '# Thumbnails need ffmpeg (auto-detected). If it is not found, set:';
       Lines[15] := '# FFMPEG_PATH=C:\ffmpeg\bin\ffmpeg.exe';

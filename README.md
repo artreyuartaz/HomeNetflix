@@ -8,7 +8,7 @@ A local Netflix-style launcher for your home videos. Browse a poster grid in you
 - Thumbnails generated with ffmpeg and cached in `thumbs/`
 - Watched marker with date; rewatched videos show a count ("2 watched")
 - Dropdown choices (folder, subfolder, filter) are remembered in `prefs.json`; each folder keeps its own subfolder (season) choice
-- VLC opens maximised (Linux, needs `wmctrl`) with subtitles off; turn them on from VLC's Subtitle menu
+- VLC plays full screen (press Esc or F to leave it), reusing a VLC window that is already open, with subtitles off; turn them on from VLC's Subtitle menu
 - Videos play in VLC and are marked as watched as soon as they are opened
 - Windows installer (bundles its own Python and ffmpeg, no setup needed)
 

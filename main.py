@@ -11,7 +11,7 @@ import time
 import webbrowser
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
@@ -128,6 +128,46 @@ def maximise_window(pid: int) -> None:
                 return
 
 
+def mpris(method: str, *args: str) -> str:
+    """Talk to the running VLC over D-Bus (Linux). Returns "" if it can't be reached."""
+    try:
+        return subprocess.run(
+            ["dbus-send", "--session", "--print-reply", "--dest=org.mpris.MediaPlayer2.vlc",
+             "/org/mpris/MediaPlayer2", method, *args],
+            capture_output=True, text=True, timeout=3,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def mpris_get(interface: str, name: str) -> str:
+    return mpris("org.freedesktop.DBus.Properties.Get",
+                 f"string:org.mpris.MediaPlayer2{interface}", f"string:{name}")
+
+
+def settle_vlc(video: Path, start: float) -> None:
+    """An already open VLC only takes the file name, so once it is playing set the rest here:
+    full screen, resume position, and bring the window in front of the browser."""
+    for _ in range(50):  # wait up to about 10 seconds for VLC to start the video
+        time.sleep(0.2)
+        url = re.search(r'"(file://[^\n]*)"', mpris_get(".Player", "Metadata"))
+        if url and unquote(url.group(1)).endswith(str(video)):
+            break
+    else:
+        return
+    if config.VLC_FULLSCREEN:
+        mpris("org.freedesktop.DBus.Properties.Set", "string:org.mpris.MediaPlayer2",
+              "string:Fullscreen", "variant:boolean:true")
+    if start > 5:
+        time.sleep(0.5)  # let playback begin before seeking
+        position = re.search(r"int64 (\d+)", mpris_get(".Player", "Position"))
+        offset = int(start * 1_000_000) - (int(position.group(1)) if position else 0)
+        if offset > 5_000_000:  # a newly started VLC is already there, from --start-time
+            mpris("org.mpris.MediaPlayer2.Player.Seek", f"int64:{offset}")
+    if wmctrl := shutil.which("wmctrl"):
+        subprocess.run([wmctrl, "-x", "-a", "vlc.vlc"])
+
+
 def launch_vlc(video: Path, start: float = 0) -> None:
     vlc = find_vlc()
     if not vlc:
@@ -139,7 +179,9 @@ def launch_vlc(video: Path, start: float = 0) -> None:
     else:
         kwargs["start_new_session"] = True
     # Subtitles start off: ask for a track that doesn't exist. They can still be chosen in VLC's menu.
-    cmd = [vlc, "--sub-track-id=100000"]
+    # --one-instance hands the file to a VLC that is already open instead of starting another.
+    # Don't add ":option" items after the file: VLC then refuses to hand it over.
+    cmd = [vlc, "--sub-track-id=100000", "--one-instance", "--no-playlist-enqueue"]
     if config.VLC_FULLSCREEN:
         cmd.append("--fullscreen")
     else:  # stop VLC resizing the maximised window to fit the video
@@ -152,6 +194,9 @@ def launch_vlc(video: Path, start: float = 0) -> None:
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         **kwargs,
     )
+    threading.Thread(target=player.wait, daemon=True).start()  # no leftover "defunct" processes
+    if sys.platform.startswith("linux"):
+        threading.Thread(target=settle_vlc, args=(video, start), daemon=True).start()
     if not config.VLC_FULLSCREEN:
         threading.Thread(target=maximise_window, args=(player.pid,), daemon=True).start()
 
