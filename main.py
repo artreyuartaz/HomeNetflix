@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from datetime import datetime
 from pathlib import Path
@@ -112,6 +113,21 @@ def find_vlc() -> str | None:
     return next((c for c in candidates if Path(c).is_file()), None)
 
 
+def maximise_window(pid: int) -> None:
+    """VLC has no 'start maximised' option, so ask the window manager (Linux, needs wmctrl)."""
+    wmctrl = shutil.which("wmctrl")
+    if not wmctrl:
+        return
+    for _ in range(50):  # wait up to about 10 seconds for the window to appear
+        time.sleep(0.2)
+        listing = subprocess.run([wmctrl, "-lp"], capture_output=True, text=True).stdout
+        for line in listing.splitlines():
+            fields = line.split()
+            if len(fields) > 2 and fields[2] == str(pid):
+                subprocess.run([wmctrl, "-i", "-r", fields[0], "-b", "add,maximized_vert,maximized_horz"])
+                return
+
+
 def launch_vlc(video: Path, start: float = 0) -> None:
     vlc = find_vlc()
     if not vlc:
@@ -122,15 +138,22 @@ def launch_vlc(video: Path, start: float = 0) -> None:
         kwargs["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
-    cmd = [vlc] + (["--fullscreen"] if config.VLC_FULLSCREEN else [])
+    # Subtitles start off: ask for a track that doesn't exist. They can still be chosen in VLC's menu.
+    cmd = [vlc, "--sub-track-id=100000"]
+    if config.VLC_FULLSCREEN:
+        cmd.append("--fullscreen")
+    else:  # stop VLC resizing the maximised window to fit the video
+        cmd += ["--no-fullscreen", "--no-qt-video-autoresize"]
     if start > 5:
         cmd.append(f"--start-time={start:.1f}")
     cmd.append(str(video))
-    subprocess.Popen(
+    player = subprocess.Popen(
         cmd,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         **kwargs,
     )
+    if not config.VLC_FULLSCREEN:
+        threading.Thread(target=maximise_window, args=(player.pid,), daemon=True).start()
 
 
 # ---------- thumbnails (ffmpeg) ----------
